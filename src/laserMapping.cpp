@@ -371,6 +371,19 @@ bool sync_packages(MeasureGroup &meas)
         return false;
     }
 
+    // Debug: Print point timestamp info
+    if (meas.lidar->points.size() > 0)
+    {
+        double first_pt_time = meas.lidar->points.front().curvature;
+        double last_pt_time = meas.lidar->points.back().curvature;
+        // Calculate actual scan duration (last - first)
+        double scan_duration_ms = last_pt_time - first_pt_time;
+        cout << "[SYNC] LiDAR points: " << meas.lidar->points.size() 
+             << ", begin_time: " << fixed << setprecision(6) << meas.lidar_beg_time 
+             << ", Point timestamps (curvature): first=" << first_pt_time << "ms, last=" << last_pt_time << "ms"
+             << ", scan_duration=" << scan_duration_ms << "ms" << endl;
+    }
+
     /*** push a lidar scan ***/
     if(!lidar_pushed)
     {
