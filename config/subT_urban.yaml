@@ -13,17 +13,17 @@ preprocess:
     blind: 2
 
 mapping:
-    acc_cov: 0.1
-    gyr_cov: 0.1
-    b_acc_cov: 0.0001
-    b_gyr_cov: 0.0001
+    acc_cov: 0.08
+    gyr_cov: 0.004
+    b_acc_cov: 0.00004
+    b_gyr_cov: 0.000002
     fov_degree:    180
     det_range:     100.0
-    extrinsic_est_en:  false      # true: enable the online estimation of IMU-LiDAR extrinsic,
-    extrinsic_T: [0.010965, -0.086864, 0.060426]
-    extrinsic_R: [  0.9989892,  0.0444870, -0.0064406,  
-                    -0.0446353,  0.9986885, -0.0250789, 
-                    0.0053164,  0.0253410,  0.9996647 ]
+    extrinsic_est_en:  true      # true: enable the online estimation of IMU-LiDAR extrinsic,
+    extrinsic_T: [0, 0, 0]
+    extrinsic_R: [  1, 0,  0,  
+                    0, 1, 0, 
+                    0,  0, 1 ]
 
 publish:
     path_en:  true

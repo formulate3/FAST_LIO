@@ -72,9 +72,12 @@ double match_time = 0, solve_time = 0, solve_const_H_time = 0;
 int    kdtree_size_st = 0, kdtree_size_end = 0, add_point_size = 0, kdtree_delete_counter = 0;
 bool   runtime_pos_log = false, pcd_save_en = false, time_sync_en = false, extrinsic_est_en = true, path_en = true;
 bool   savePose = false;
+bool   odom_runtime_log_enable = false;
 string savePoseDirectory;
 ofstream tum_file;
 double last_tum_save_time = -1.0;
+double odom_proc_time_sum = 0.0;
+size_t odom_proc_time_count = 0;
 /**************************/
 
 float res_last[100000] = {0.0};
@@ -610,6 +613,7 @@ void publish_odometry(const ros::Publisher & pubOdomAftMapped)
     odomAftMapped.header.stamp = ros::Time().fromSec(lidar_end_time);// ros::Time().fromSec(lidar_end_time);
     set_posestamp(odomAftMapped.pose);
     pubOdomAftMapped.publish(odomAftMapped);
+
     auto P = kf.get_P();
     for (int i = 0; i < 6; i ++)
     {
@@ -803,6 +807,7 @@ int main(int argc, char** argv)
     nh.param<int>("point_filter_num", p_pre->point_filter_num, 2);
     nh.param<bool>("feature_extract_enable", p_pre->feature_enabled, false);
     nh.param<bool>("runtime_pos_log_enable", runtime_pos_log, 0);
+    nh.param<bool>("odom_runtime_log_enable", odom_runtime_log_enable, true);
     nh.param<bool>("mapping/extrinsic_est_en", extrinsic_est_en, true);
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);
@@ -997,6 +1002,18 @@ int main(int argc, char** argv)
 
             /******* Publish odometry *******/
             publish_odometry(pubOdomAftMapped);
+            if (odom_runtime_log_enable)
+            {
+                const double proc_to_odom = t_update_end - t0;
+                odom_proc_time_sum += proc_to_odom;
+                odom_proc_time_count++;
+                const double avg_proc = odom_proc_time_sum / odom_proc_time_count;
+                const double equiv_hz = avg_proc > 1e-9 ? 1.0 / avg_proc : 0.0;
+                ROS_INFO_STREAM_THROTTLE(1.0,
+                    "[Odometry Runtime] avg_proc_to_odom=" << fixed << setprecision(3) << (avg_proc * 1000.0)
+                    << " ms, equiv_hz=" << setprecision(2) << equiv_hz
+                    << " Hz, samples=" << odom_proc_time_count);
+            }
 
             if (savePose && tum_file.is_open())
             {
@@ -1091,6 +1108,14 @@ int main(int argc, char** argv)
             s_vec5.push_back(s_plot[i]);
         }
         fclose(fp2);
+    }
+
+    if (odom_runtime_log_enable && odom_proc_time_count > 0)
+    {
+        const double avg_proc = odom_proc_time_sum / odom_proc_time_count;
+        const double equiv_hz = avg_proc > 1e-9 ? 1.0 / avg_proc : 0.0;
+        ROS_INFO("[Odometry Runtime] Final average: proc_to_odom=%.3f ms, equiv_hz=%.2f Hz, samples=%zu",
+                 avg_proc * 1000.0, equiv_hz, odom_proc_time_count);
     }
 
     return 0;

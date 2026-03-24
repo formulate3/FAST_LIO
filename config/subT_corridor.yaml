@@ -10,7 +10,7 @@ preprocess:
     scan_line: 16
     scan_rate: 10                # only need to be set for velodyne, unit: Hz,
     timestamp_unit: 0            # the unit of time/t field in the PointCloud2 rostopic: 0-second, 1-milisecond, 2-microsecond, 3-nanosecond.
-    blind: 2
+    blind: 1
 
 mapping:
     acc_cov: 0.08
@@ -20,10 +20,10 @@ mapping:
     fov_degree:    180
     det_range:     100.0
     extrinsic_est_en:  false      # true: enable the online estimation of IMU-LiDAR extrinsic,
-    extrinsic_T: [0.080000000, 0.029000000, 0.030000000]
-    extrinsic_R: [  0.999212900, -0.000519121,  0.004000000,  
-                    0.000516111,  0.999218492, -0.000939132, 
-                    -0.004000000,  0.000802565,  0.999993652 ]
+    extrinsic_T: [-0.080000000, -0.029000000, -0.030000000]
+    extrinsic_R: [  1, 0,  0,  
+                    0,  1, 0, 
+                    0,  0,  1 ]
 
 publish:
     path_en:  true
